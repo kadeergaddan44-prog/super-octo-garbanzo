@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Investment Hub - Premium Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --dark-gold: #B8860B;
+            --dark: #0a0a0a;
+            --card: #1a1a1a;
+            --success: #00C853;
+            --danger: #FF1744;
+            --primary: #667eea;
+        }
+
+        body {
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid var(--gold);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 1rem;
+            border-bottom: 3px solid var(--gold);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .balance-cards {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .balance-card {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-amount {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: rgba(0,0,0,0.8);
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-btn {
+            padding: 12px 20px;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--gold);
+            color: black;
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        /* VIP Plans */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .plan-card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), orange);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.2);
+        }
+
+        .plan-badge {
+            background: linear-gradient(45deg, var(--gold), orange);
+            color: black;
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .plan-detail {
+            margin: 0.5rem 0;
+            color: #ccc;
+        }
+
+        .plan-profit {
+            color: var(--success);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .btn-invest {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, var(--gold), orange);
+            border: none;
+            border-radius: 10px;
+            color: black;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-invest:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-invest:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Forms */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #444;
+            background: #0a0a0a;
+            color: white;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .deposit-info {
+            background: rgba(0, 200, 83, 0.1);
+            border: 2px dashed var(--success);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .deposit-number {
+            font-size: 2rem;
+            color: var(--success);
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 1rem 0;
+        }
+
+        .copy-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 15px;
+            padding: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .status-pending { color: orange; }
+        .status-approved { color: var(--success); }
+        .status-rejected { color: var(--danger); }
+
+        /* Admin Panel */
+        .admin-login {
+            max-width: 400px;
+            margin: 2rem auto;
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid var(--danger);
+        }
+
+        .admin-dashboard {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .action-btn {
+            padding: 5px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+            font-weight: 600;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--danger);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--success), #00E676);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 10001;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .plans-grid {
+                grid-template-columns: 1fr;
+            }
+            .balance-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <h2 style="color: var(--gold); margin-top: 1rem;">VIP Investment Hub</h2>
+        <p>Loading Secure Environment...</p>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-crown"></i> VIP Investment Hub
+        </div>
+        <div class="balance-cards">
+            <div class="balance-card">
+                <div class="balance-label">موجودہ بیلنس</div>
+                <div class="balance-amount">Rs <span id="currentBalance">0</span></div>
+            </div>
+            <div class="balance-card">
+                <div class="balance-label">کل منافع</div>
+                <div class="balance-amount" style="color: var(--success);">Rs <span id="totalProfit">0</span></div>
+            </div>
+            <div class="balance-card">
+                <div class="balance-label">سرمایہ کاری</div>
+                <div class="balance-amount" style="color: var(--primary);">Rs <span id="totalInvested">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-container">
+        <button class="nav-btn active" onclick="showSection('home')">
+            <i class="fas fa-home"></i> Home
+        </button>
+        <button class="nav-btn" onclick="showSection('plans')">
+            <i class="fas fa-crown"></i> VIP Plans
+        </button>
+        <button class="nav-btn" onclick="showSection('deposit')">
+            <i class="fas fa-wallet"></i> Deposit
+        </button>
+        <button class="nav-btn" onclick="showSection('withdraw')">
+            <i class="fas fa-money-bill-wave"></i> Withdraw
+        </button>
+        <button class="nav-btn" onclick="showSection('myplans')">
+            <i class="fas fa-chart-pie"></i> My Plans
+        </button>
+        <button class="nav-btn" onclick="showSection('history')">
+            <i class="fas fa-history"></i> History
+        </button>
+        <button class="nav-btn" onclick="showSection('admin')">
+            <i class="fas fa-lock"></i> Admin
+        </button>
+    </div>
+
+    <!-- Home Section -->
+    <div id="home" class="section active">
+        <h1 class="section-title">Welcome to VIP Investment Hub</h1>
+        <p class="section-subtitle">پیشہ ورانہ انویسٹمنٹ پلیٹ فارم - محفوظ اور قابل اعتماد</p>
+        
+        <div style="text-align: center; padding: 3rem 1rem;">
+            <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;"></i>
+            <h2 style="color: var(--gold); margin-bottom: 1rem;">256-bit SSL Security</h2>
+            <p style="color: #aaa; max-width: 600px; margin: 0 auto 2rem;">
+                Your investments are secured with bank-level encryption. 
+                Start with as low as Rs 100 and earn 10% daily profit.
+            </p>
+            <button class="btn-invest" onclick="showSection('plans')" style="max-width: 300px;">
+                View VIP Plans <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="plans-grid" style="margin-top: 3rem;">
+            <div class="plan-card">
+                <i class="fas fa-rocket" style="font-size: 3rem; color: var(--gold); margin-bottom: 1rem;"></i>
+                <h3>Quick Returns</h3>
+                <p style="color: #aaa;">10% daily profit for 10 days</p>
+            </div>
+            <div class="plan-card">
+                <i class="fas fa-lock" style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"></i>
+                <h3>Secure Platform</h3>
+                <p style="color: #aaa;">256-bit SSL encryption</p>
+            </div>
+            <div class="plan-card">
+                <i class="fas fa-headset" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                <h3>24/7 Support</h3>
+                <p style="color: #aaa;">Always here to help you</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIP Plans Section -->
+    <div id="plans" class="section">
+        <h2 class="section-title"><i class="fas fa-crown"></i> VIP Investment Plans</h2>
+        <p class="section-subtitle">10 Days Plan - 10% Daily Profit - Double Your Investment</p>
+        
+        <div class="plans-grid" id="plansContainer">
+            <!-- Plans generated by JS -->
+        </div>
+    </div>
+
+    <!-- Deposit Section -->
+    <div id="deposit" class="section">
+        <h2 class="section-title"><i class="fas fa-wallet"></i> Deposit Funds</h2>
+        <p class="section-subtitle">Minimum Deposit: Rs 100 | Maximum: Rs 10,000</p>
+        
+        <div class="form-container">
+            <div class="deposit-info">
+                <i class="fas fa-mobile-alt" style="font-size: 2rem; color: var(--success); margin-bottom: 0.5rem;"></i>
+                <h3 style="margin-bottom: 0.5rem;">Send Money To:</h3>
+                <div class="deposit-number">0325-1518865</div>
+                <p style="color: #aaa; font-size: 0.9rem;">JazzCash / EasyPaisa</p>
+                <button class="copy-btn" onclick="copyNumber()">
+                    <i class="fas fa-copy"></i> Copy Number
+                </button>
+            </div>
+
+            <form id="depositForm" onsubmit="submitDeposit(event)">
+                <div class="form-group">
+                    <label>Your Full Name</label>
+                    <input type="text" id="depName" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Amount (Rs)</label>
+                    <input type="number" id="depAmount" min="100" max="10000" required placeholder="100 - 10000">
+                </div>
+                <div class="form-group">
+                    <label>Transaction ID (TID)</label>
+                    <input type="text" id="depTid" required placeholder="Enter JazzCash/EasyPaisa TID">
+                </div>
+                <div class="form-group">
+                    <label>Screenshot (Optional)</label>
+                    <input type="file" id="depScreenshot" accept="image/*">
+                </div>
+                <button type="submit" class="btn-invest">
+                    <i class="fas fa-paper-plane"></i> Submit Deposit Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdraw Section -->
+    <div id="withdraw" class="section">
+        <h2 class="section-title"><i class="fas fa-money-bill-wave"></i> Withdraw Funds</h2>
+        <p class="section-subtitle">Minimum Withdrawal: Rs 500</p>
+        
+        <div class="form-container">
+            <form id="withdrawForm" onsubmit="submitWithdraw(event)">
+                <div class="form-group">
+                    <label>Amount (Rs)</label>
+                    <input type="number" id="witAmount" min="500" required placeholder="Enter amount">
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="witMethod" required>
+                        <option value="">Select Method</option>
+                        <option value="jazzcash">JazzCash</option>
+                        <option value="easypaisa">EasyPaisa</option>
+                        <option value="bank">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Account Number / IBAN</label>
+                    <input type="text" id="witAccount" required placeholder="03XX-XXXXXXX or IBAN">
+                </div>
+                <div class="form-group">
+                    <label>Account Title</label>
+                    <input type="text" id="witTitle" required placeholder="Account holder name">
+                </div>
+                <button type="submit" class="btn-invest" style="background: linear-gradient(45deg, var(--success), #00E676);">
+                    <i class="fas fa-paper-plane">

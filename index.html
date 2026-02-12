@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Investment Hub - Premium Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --dark-gold: #B8860B;
+            --dark: #0a0a0a;
+            --card: #1a1a1a;
+            --success: #00C853;
+            --danger: #FF1744;
+            --primary: #667eea;
+        }
+
+        body {
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid var(--gold);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Auth Section */
+        #auth-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .auth-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 1rem;
+            border-bottom: 3px solid var(--gold);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .balance-cards {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .balance-card {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-amount {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: rgba(0,0,0,0.8);
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #333;
+        }
+
+        .nav-btn {
+            padding: 12px 20px;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--gold);
+            color: black;
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        /* VIP Plans */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .plan-card {
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), orange);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.2);
+        }
+
+        .plan-badge {
+            background: linear-gradient(45deg, var(--gold), orange);
+            color: black;
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .plan-detail {
+            margin: 0.5rem 0;
+            color: #ccc;
+        }
+
+        .plan-profit {
+            color: var(--success);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .btn-invest {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, var(--gold), orange);
+            border: none;
+            border-radius: 10px;
+            color: black;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-invest:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Forms */
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #444;
+            background: #0a0a0a;
+            color: white;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .deposit-info {
+            background: rgba(0, 200, 83, 0.1);
+            border: 2px dashed var(--success);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .deposit-number {
+            font-size: 2rem;
+            color: var(--success);
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 1rem 0;
+        }
+
+        .copy-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            background: linear-gradient(145deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 15px;
+            padding: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .status-pending { color: orange; }
+        .status-approved { color: var(--success); }
+        .status-rejected { color: var(--danger); }
+
+        #main-content {
+            display: none;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            float: left;
+            margin-top: -40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top: 1rem; color: var(--gold);">Loading VIP Hub...</p>
+    </div>
+
+    <!-- Authentication Section -->
+    <div id="auth-section">
+        <div class="auth-container">
+            <div class="logo">VIP Investment Hub</div>
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="toggleAuth('login')">Login</div>
+                <div class="auth-tab" onclick="toggleAuth('signup')">Sign Up</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUser" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPass" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn-invest">Login</button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" onsubmit="handleSignup(event)" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" required placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="signupUser" required placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPass" required placeholder="Create password">
+                </div>
+                <button type="submit" class="btn-invest">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden by default) -->
+    <div id="main-content">
+        <header class="header">
+            <div class="logo">VIP Investment Hub</div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+            <div class="balance-cards">
+                <div class="balance-card">
+                    <div class="balance-label">Current Balance</div>
+                    <div class="balance-amount">Rs <span id="userBalance">0</span></div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">Total Profit</div>
+                    <div class="balance-amount">Rs <span id="userProfit">0</span></div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-container">
+            <button class="nav-btn active" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Home
+            </button>
+            <button class="nav-btn" onclick="showSection('plans')">
+                <i class="fas fa-crown"></i> VIP Plans
+            </button>
+            <button class="nav-btn" onclick="showSection('deposit')">
+                <i class="fas fa-wallet"></i> Deposit
+            </button>
+            <button class="nav-btn" onclick="showSection('withdraw')">
+                <i class="fas fa-money-bill-wave"></i> Withdraw
+            </button>
+            <button class="nav-btn" onclick="showSection('history')">
+                <i class="fas fa-history"></i> History
+            </button>
+        </nav>
+
+        <!-- Sections -->
+        <div id="home" class="section active">
+            <h1 class="section-title">Welcome to VIP Investment Hub</h1>
+            <p class="section-subtitle">پیشہ ورانہ انویسٹمنٹ پلیٹ فارم - محفوظ اور قابل اعتماد</p>
+            <div style="text-align: center; padding: 3rem 1rem;">
+                <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;"></i>
+                <h2 style="color: var(--gold); margin-bottom: 1rem;">256-bit SSL Security</h2>
+                <p style="color: #aaa; max-width: 600px; margin: 0 auto 2rem;">
+                    Your investments are secured with bank-level encryption. 
+                    Start with as low as Rs 100 and earn 10% daily profit.
+                </p>
+                <button class="btn-invest" onclick="showSection('plans')" style="max-width: 300px;">
+                    View VIP Plans <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="plans" class="section">
+            <h2 class="section-title"><i class="fas fa-crown"></i> VIP Investment Plans</h2>
+            <div class="plans-grid" id="plansContainer">
+                <!-- Plans will be generated here -->
+            </div>
+        </div>
+
+        <div id="deposit" class="section">
+            <h2 class="section-title">Deposit Funds</h2>
+            <div class="form-container">
+                <div class="deposit-info">
+                    <h3>Send Money To:</h3>
+                    <div class="deposit-number">0325-1518865</div>
+                    <p>JazzCash / EasyPaisa</p>
+                    <button class="copy-btn" onclick="alert('Number Copied!')">Copy Number</button>
+                </div>
+                <form onsubmit="event.preventDefault(); alert('Deposit request submitted!')">
+                    <div class="form-group">
+                        <label>Amount (Rs)</label>
+                        <input type="number" min="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transaction ID</label>
+                        <input type="text" required>
+                    </div>
+                    <button type="submit" class="btn-invest">Submit Deposit</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="withdraw" class="section">
+            <h2 class="section-title">Withdraw Funds</h2>
+            <div class="form-container">
+                <form onsubmit="event.preventDefault(); alert('Withdrawal request submitted!')">
+                    <div class="form-group">
+                        <label>Amount (Rs)</label>
+                        <input type="number" min="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" required>
+                    </div>
+                    <button type="submit" class="btn-invest" style="background: var(--success);">Withdraw</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="history" class="section">
+            <h2 class="section-title">Transaction History</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="4" style="text-align:center;">No transactions yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Handling
+        let currentUser = null;
+
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                checkSession();
+            }, 1000);
+            renderPlans();
+        };
+
+        function toggleAuth(type) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabs = document.querySelectorAll('.auth-tab');
+            
+            if (type === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const user = document.getElementById('signupUser').value;
+            const pass = document.getElementById('signupPass').value;
+
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.username === user)) {
+                alert('Username already exists!');
+                return;
+            }
+
+            users.push({ username: user, password: pass, name: name, balance: 0, profit: 0 });
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Signup successful! Please login.');
+            toggleAuth('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const foundUser = users.find(u => u.username === user && u.password === pass);
+
+            if (foundUser) {
+                sessionStorage.setItem('currentUser', JSON.stringify(foundUser));
+                checkSession();
+            } else {
+                alert('Invalid credentials!');
+            }
+        }
+
+        function checkSession() {
+            const session = sessionStorage.getItem('currentUser');
+            if (session) {
+                currentUser = JSON.parse(session);
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                document.getElementById('userBalance').innerText = currentUser.balance;
+                document.getElementById('userProfit').innerText = currentUser.profit;
+            } else {
+                document.getElementById('auth-section').style.display = 'flex';
+                document.getElementById('main-content').style.display = 'none';
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            checkSession();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(id).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function renderPlans() {
+            const plans = [
+                { name: 'VIP 1', price: 100, daily: 10, total: 200 },
+                { name: 'VIP 2', price: 500, daily: 50, total: 1000 },
+                { name: 'VIP 3', price: 1000, daily: 100, total: 2000 },
+                { name: 'VIP 4', price: 5000, daily: 500, total: 10000 },
+            ];
+
+            const container = document.getElementById('plansContainer');
+            container.innerHTML = plans.map(p => `
+                <div class="plan-card">
+                    <div class="plan-badge">${p.name}</div>
+                    <div class="plan-price">Rs ${p.price}</div>
+                    <div class="plan-detail">Daily Profit: Rs ${p.daily}</div>
+                    <div class="plan-detail">Total Return: Rs ${p.total}</div>
+                    <div class="plan-detail">Duration: 10 Days</div>
+                    <button class="btn-invest" onclick="invest(${p.price})">Invest Now</button>
+                </div>
+            `).join('');
+        }
+
+        function invest(amount) {
+            if (currentUser.balance < amount) {
+                alert('Insufficient balance! Please deposit first.');
+            } else {
+                alert('Investment successful!');
+            }
+        }
+    </script>
+</body>
+</html>
